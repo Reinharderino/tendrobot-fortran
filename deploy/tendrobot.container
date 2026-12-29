@@ -8,7 +8,7 @@ Wants=network-online.target
 After=network-online.target
 
 [Container]
-Image=localhost/tendrobot-fortran:latest
+Image=ghcr.io/reinharderino/tendrobot-fortran:latest
 ContainerName=tendrobot
 EnvironmentFile=/opt/tendrobot/.env
 Volume=tendrobot-logs:/app/logs

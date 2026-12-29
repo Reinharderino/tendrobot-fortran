@@ -93,12 +93,12 @@ En [`.env.example`](.env.example) están todas las variables con su valor por
 defecto. Si el bot va a convivir con otro que use los mismos nombres de comando,
 cambiar `COMMAND_PREFIX` (por ejemplo `COMMAND_PREFIX=tb` da `/tb-play`).
 
-### 3. Compilar, registrar los comandos y arrancar
+### 3. Descargar, registrar los comandos y arrancar
 
 Con Docker (con Podman, lo mismo con `podman compose`):
 
 ```sh
-docker compose build
+docker compose pull                                    # imagen lista de ghcr.io
 docker compose run --rm tendrobot --deploy-commands   # registra los /comandos
 docker compose up -d
 docker compose logs -f                                 # debe aparecer "Logged in as ..."
@@ -110,19 +110,28 @@ instante. Hay que volver a correr `--deploy-commands` cada vez que una
 actualización cambie comandos u opciones (presets, efectos…), y recargar Discord
 (Ctrl+R).
 
+La imagen tiene la misma visibilidad que el repo: mientras sea privado, hay que
+hacer antes `docker login ghcr.io` con un token que tenga `read:packages`.
+
+Para compilar la imagen en vez de descargarla: `docker compose build` en lugar
+de `docker compose pull` (tarda varios minutos la primera vez). Cada versión
+publicada está en [Releases](https://github.com/Reinharderino/tendrobot-fortran/releases);
+para fijar una, cambiar `:latest` por `:1.0.0` (por ejemplo) en `compose.yaml`.
+
 `restart: unless-stopped` lo vuelve a levantar si se cae y al reiniciar el
 equipo (con Docker; con Podman, ver abajo).
 
 ### Podman con systemd (sin compose)
 
 ```sh
-podman build --format docker -t localhost/tendrobot-fortran:latest -f Containerfile .
-podman run --rm --env-file .env localhost/tendrobot-fortran:latest --deploy-commands
+podman pull ghcr.io/reinharderino/tendrobot-fortran:latest
+podman run --rm --env-file .env ghcr.io/reinharderino/tendrobot-fortran:latest --deploy-commands
 sudo cp deploy/tendrobot.container /etc/containers/systemd/   # ajustar las rutas
 sudo systemctl daemon-reload && sudo systemctl start tendrobot
 ```
 
-`--format docker` hace falta para que se conserve el `HEALTHCHECK`. Sin root, el
+Si se compila con `podman build`, usar `--format docker` para que se conserve el
+`HEALTHCHECK`, y apuntar `Image=` del `.container` a esa imagen. Sin root, el
 archivo va en `~/.config/containers/systemd/` y se usa `systemctl --user`.
 
 ### Cookies de YouTube (opcional)
@@ -144,12 +153,12 @@ CookieGoesHere`). Conviene usar una cuenta de YouTube secundaria.
 
 ```sh
 git pull
-docker compose build && docker compose up -d
+docker compose pull && docker compose up -d           # o: build en vez de pull
 docker compose run --rm tendrobot --deploy-commands   # si cambiaron comandos
 ```
 
 Si YouTube deja de funcionar (403, errores de extracción), lo normal es que haya
-que actualizar yt-dlp: subir `YTDLP_VERSION` y `YTDLP_SHA256` en el
+que actualizar yt-dlp: esperar una versión nueva de la imagen, o subir `YTDLP_VERSION` y `YTDLP_SHA256` en el
 `Containerfile` (el hash es el de `yt-dlp_linux.zip`, en `SHA2-256SUMS` del
 release) y recompilar. Se usa la versión *onedir* porque la de un solo archivo
 descomprime ~100 MB en `/tmp` cada vez que corre, y en un CPU lento eso son
@@ -277,6 +286,14 @@ un cuarto argumento `prefetch` el stream pasa antes por la precarga.
 Gracias a [Danielxpj/ParaBot](https://github.com/Danielxpj/ParaBot), que sirvió
 como guía y punto de partida de este proyecto: la idea, los comandos y el flujo
 de la cola nacieron ahí.
+
+## Publicar una versión
+
+Empujar un tag `vX.Y.Z` (`git tag v1.1.0 && git push origin v1.1.0`) dispara
+[`.github/workflows/release.yml`](.github/workflows/release.yml): corre los tests,
+publica la imagen en `ghcr.io/reinharderino/tendrobot-fortran` con las etiquetas
+`X.Y.Z`, `X.Y` y `latest`, y crea el release con las notas generadas de los
+commits.
 
 ## Licencia
 

@@ -1,11 +1,11 @@
-# docker compose up -d --build        (or: podman compose up -d --build)
+# docker compose pull && docker compose up -d   (or build it: docker compose build)
 # docker compose run --rm tendrobot --deploy-commands    register the slash commands
 services:
   tendrobot:
     build:
       context: .
       dockerfile: Containerfile
-    image: tendrobot-fortran:latest
+    image: ghcr.io/reinharderino/tendrobot-fortran:latest
     env_file: .env
     restart: unless-stopped
     init: true
