@@ -14,9 +14,9 @@ la configuración salen de ahí.
 
 ## Comandos
 
-Todos llevan un prefijo que se elige con `COMMAND_PREFIX`: con
-`COMMAND_PREFIX=tb` son `/tb-play`, `/tb-queue`, etc. (por defecto `pslim`, como
-ParaBot).
+Todos llevan un prefijo que se elige con `COMMAND_PREFIX`. Por defecto es
+`forti` (`/forti-play`, `/forti-queue`…); con `COMMAND_PREFIX=tb` serían
+`/tb-play`, `/tb-queue`, etc.
 
 | Comando | Qué hace |
 |---|---|

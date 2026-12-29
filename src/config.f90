@@ -124,8 +124,8 @@ contains
     ! trimmed: a stray space in .env (podman --env-file keeps it) breaks auth
     cfg_token = trim_ws(getenv_str('DISCORD_TOKEN'))
     cfg_client_id = trim_ws(getenv_str('CLIENT_ID'))
-    ! command names are <prefix>-play, <prefix>-queue, ... (pslim like the JS bot)
-    cfg_cmd_prefix = lower(trim_ws(getenv_str('COMMAND_PREFIX', 'pslim')))
+    ! command names are <prefix>-play, <prefix>-queue, ... (canonical pslim-* inside)
+    cfg_cmd_prefix = lower(trim_ws(getenv_str('COMMAND_PREFIX', 'forti')))
     cfg_env = getenv_str('NODE_ENV', getenv_str('BOT_ENV'))
     cfg_production = cfg_env == 'production'
     cfg_max_queue = env_int('MAX_QUEUE_SIZE', 100, 1)
