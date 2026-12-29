@@ -1,16 +1,38 @@
 # TendroBot (Fortran)
 
-Bot de música para Discord escrito en Fortran 2018 + OpenMP. Es un port de
-[ParaBot](https://github.com/Danielxpj/ParaBot) (Node.js + discord.js), con los
-mismos comandos, los mismos textos y las mismas variables de entorno.
-Encima de eso agrega procesamiento de audio propio: masterizado por defecto
-(True Clean), ecualizador con presets y efectos combinables.
+Bot de música para Discord escrito en Fortran 2018 + OpenMP, con sonido
+masterizado de fábrica, ecualizador, efectos 3D/8D y cambios de canción sin
+pausa. Nativo, multihilo y sin Node.js.
 
-## Agradecimientos
+## Features
 
-Gracias a [Danielxpj/ParaBot](https://github.com/Danielxpj/ParaBot), que sirvió
-como guía y base de este proyecto: los comandos, los textos, el flujo de la cola y
-la configuración salen de ahí.
+- 💎 **Suena mejor sin tocar nada.** Cada canción pasa por *True Clean*, una
+  cadena de masterización ligera (limpieza, compresión de pegamento, saturación
+  tipo cinta, imagen estéreo y limitador). [Detalles](#audio).
+- 🎚️ **Ecualizador y efectos en vivo.** 10 presets y 6 efectos combinables
+  (Inmersivo 3D, Audio 8D, Sala, Eco, Karaoke, Bajo+). Se aplican al instante,
+  sin cortar ni reiniciar la canción.
+- ⚡ **Sin silencios entre canciones.** La siguiente de la cola se precarga 40 s
+  antes de que termine la actual.
+- 🔁 **Videos caídos que igual suenan.** Si un video está bajado, privado o
+  bloqueado en tu región, busca otra subida del mismo tema (misma duración) y la
+  reproduce; si pasa en la precarga, ni se nota.
+- 🎛️ **Tarjeta "Reproduciendo ahora" interactiva.** Barra de progreso, directos
+  marcados `🔴 EN VIVO`, la siguiente canción, el ecualizador y los efectos
+  activos; botones de pausa, salto, volumen ±10, loop, mezclar y limpiar, y menús
+  de ecualizador y efectos. Se actualiza al momento, sin llenar el canal de
+  mensajes.
+- 📜 **Cola completa.** Búsqueda con autocompletado, playlists, cola paginada,
+  loop de canción o de cola, mezclar, quitar por posición y "volver a agregar" la
+  última canción.
+- 🔒 **Voz cifrada de extremo a extremo** con DAVE, el protocolo E2EE de Discord.
+- 🛡️ **Aguanta redes lentas.** El tiempo de arranque cuenta *sin progreso* (no un
+  plazo fijo), con reintentos, y los errores dicen la causa real de yt-dlp.
+- 🪶 **Liviano y nativo.** Un binario Fortran: el audio corre en su propio hilo
+  cada 20 ms y los comandos en workers; con `OPUS_PASSTHROUGH=true` ni siquiera
+  decodifica.
+- 🐳 **Se instala con un comando** (Docker o Podman), con prefijo de comandos
+  configurable y registro en un solo servidor para pruebas.
 
 ## Comandos
 
@@ -250,42 +272,11 @@ quede acotada. `tests/test_audio.f90` + `tests/verify_packets.py` reproducen una
 URL real y verifican los paquetes UDP con libsodium/OpenSSL independientes; con
 un cuarto argumento `prefetch` el stream pasa antes por la precarga.
 
-## Diferencias con ParaBot (JS)
+## Agradecimientos
 
-- Paginación de `/…-queue`: en JS los botones Previous/Next caían en el
-  handler de `queue_<guild>` y siempre reenviaban la página 1; aquí paginan.
-- "Volver a agregar" recordaba siempre la primera canción terminada
-  (`lastPlayedSong` nunca se actualizaba); aquí es la última.
-- El botón de requeue se quita a los 60 s aunque ya haya otra canción sonando.
-- Requeue sin cola activa ya no hace que el bot entre a voz para nada.
-- `OPUS_PASSTHROUGH=true` usa `ffmpeg -c:a copy -f ogg` (remux, sin decodificar)
-  en vez de demuxear WebM en proceso.
-- Los mensajes de error de yt-dlp muestran la línea `ERROR:` en vez del comando
-  completo o del código de salida.
-- Tarjeta "Reproduciendo ahora" rediseñada: barra de progreso con estado
-  (▶️/⏸️, `🔴 EN VIVO` en directos), la siguiente canción de la cola, el loop en
-  español y los íconos del ecualizador y los efectos activos. Se refresca al
-  instante al cambiar volumen, loop, ecualizador, efectos o la cola.
-- Segunda fila de botones: volumen −10/+10, loop (sin loop → canción → cola),
-  mezclar y limpiar la cola. No mandan mensaje: la tarjeta actualizada es la
-  respuesta. Los de volumen se desactivan con `OPUS_PASSTHROUGH=true`.
-- La siguiente canción de la cola se precarga 40 s antes de que termine la actual
-  (yt-dlp + ffmpeg arrancan en un worker, fuera del lock del servidor, y quedan
-  esperando con los primeros bytes leídos), así que el cambio de canción no tiene
-  pausa. Si la cola cambia, la precarga se descarta y la canción arranca normal.
-- `YTDLP_STARTUP_TIMEOUT_MS` (20 s por defecto) cuenta tiempo *sin progreso*:
-  cada línea que imprime yt-dlp o ffmpeg lo renueva, con un tope de tres veces el
-  valor por intento. En JS era un plazo fijo y una red lenta hacía fallar la canción.
-- Si un video no se puede reproducir desde el servidor (bajado, bloqueado por
-  región, privado…), no se reintenta: se busca otra subida del mismo tema
-  (título + artista, misma duración ±10 %) y suena esa, con un aviso en el canal.
-  Se intenta una sola vez por canción; si no hay otra subida con esa duración, se
-  avisa y sigue la cola. Si pasa en la precarga, el cambio se hace antes y sin
-  aviso de error.
-- Ecualizador, True Clean por defecto y efectos combinables (ver [Audio](#audio)).
-
-Variables propias, que el bot JS no tiene: `COMMAND_PREFIX`, `COMMAND_GUILD_ID`
-y `WORKER_THREADS`.
+Gracias a [Danielxpj/ParaBot](https://github.com/Danielxpj/ParaBot), que sirvió
+como guía y punto de partida de este proyecto: la idea, los comandos y el flujo
+de la cola nacieron ahí.
 
 ## Licencia
 
