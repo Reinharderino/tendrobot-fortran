@@ -110,8 +110,8 @@ instante. Hay que volver a correr `--deploy-commands` cada vez que una
 actualización cambie comandos u opciones (presets, efectos…), y recargar Discord
 (Ctrl+R).
 
-La imagen tiene la misma visibilidad que el repo: mientras sea privado, hay que
-hacer antes `docker login ghcr.io` con un token que tenga `read:packages`.
+Si la imagen está marcada como privada en GitHub, hay que hacer antes
+`docker login ghcr.io` con un token que tenga `read:packages`.
 
 Para compilar la imagen en vez de descargarla: `docker compose build` en lugar
 de `docker compose pull` (tarda varios minutos la primera vez). Cada versión
