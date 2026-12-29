@@ -1,0 +1,19 @@
+# docker compose up -d --build        (or: podman compose up -d --build)
+# docker compose run --rm tendrobot --deploy-commands    register the slash commands
+services:
+  tendrobot:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: tendrobot-fortran:latest
+    env_file: .env
+    restart: unless-stopped
+    init: true
+    mem_limit: 512m
+    volumes:
+      - logs:/app/logs
+      # optional: YouTube cookies (YTDLP_COOKIES=/app/CookieGoesHere/cookies.txt)
+      - ./CookieGoesHere:/app/CookieGoesHere
+
+volumes:
+  logs:

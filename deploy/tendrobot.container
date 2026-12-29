@@ -1,0 +1,23 @@
+# Podman Quadlet: arranca el bot con systemd, sin compose.
+# Copiar a /etc/containers/systemd/ (o ~/.config/containers/systemd/ sin root),
+# ajustar EnvironmentFile a la ruta del .env y luego:
+#   systemctl daemon-reload && systemctl start tendrobot
+[Unit]
+Description=TendroBot (Fortran)
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=localhost/tendrobot-fortran:latest
+ContainerName=tendrobot
+EnvironmentFile=/opt/tendrobot/.env
+Volume=tendrobot-logs:/app/logs
+Volume=/opt/tendrobot/CookieGoesHere:/app/CookieGoesHere:Z
+PodmanArgs=--init --memory 512m
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target default.target
